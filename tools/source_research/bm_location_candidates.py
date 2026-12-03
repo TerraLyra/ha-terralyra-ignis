@@ -36,7 +36,7 @@ _STREET = re.compile(r"[ \t]+(?:utca|utcában|utcán|utcai|utcába|utcából|út
 
 
 # Exact observed adjective/noun construction; never a global place blacklist.
-_COLLISION_COUNT = re.compile(r"(?<!\w)négyes[ \t]+karambol(?!\w)", re.IGNORECASE)
+_COLLISION_COUNT = re.compile(r"(?<!\w)(?:hármas|négyes)[ \t]+karambol(?!\w)", re.IGNORECASE)
 
 
 # Narrow transport constructions. Unknown endpoint text can supply context for a
@@ -53,7 +53,7 @@ def _context(value: str, start: int, end: int) -> tuple[ContextHint, ...]:
         if county.start() <= start and end <= county.end():
             hints.append(ContextHint('county_name', county.start(), county.end(), county.group()))
     for phrase in _COLLISION_COUNT.finditer(value):
-        if phrase.start() == start and value[start:end].casefold() == 'négyes':
+        if phrase.start() == start and value[start:end].casefold() in ('hármas', 'négyes'):
             hints.append(ContextHint('possible_vehicle_count', phrase.start(), phrase.end(), phrase.group()))
     # Retain the lexical mention but identify the observed number/unit context.
     if value[start:end].casefold() == 'hatvan':
