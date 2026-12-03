@@ -1,9 +1,8 @@
 # TerraLyra IGNIS for Home Assistant
 
-A HACS-compatible wildfire intelligence and early-warning integration for
-Home Assistant. TerraLyra IGNIS automatically assigns every geographically
-relevant
-active-fire source to each monitored location: **EUMETSAT LSA SAF MTG** and
+A wildfire intelligence and early-warning integration for Home Assistant,
+available in the HACS default catalogue. TerraLyra IGNIS automatically assigns
+every geographically relevant active-fire source to each monitored location: **EUMETSAT LSA SAF MTG** and
 **Meteosat-9 MSG-IODC** in their safe coverage areas, **NOAA GOES-18/19** in
 the Western Hemisphere, public **Sentinel-3A/3B SLSTR** observations outside
 the extreme polar caps, and optional **NASA FIRMS** global observations.
@@ -462,9 +461,13 @@ other integrations.
 
 ## Installation through HACS
 
-1. In HACS, add `TerraLyra/ha-terralyra-ignis` as a **Custom repository** of type
-   **Integration**.
-2. Install **TerraLyra IGNIS**.
+TerraLyra IGNIS is listed in the **HACS default catalogue**. You do not need to
+add it as a custom repository for a new installation.
+
+1. Open **HACS** in Home Assistant. On Home Assistant 2026.11 and newer, open
+   **Settings → Marketplace** instead; it uses the same catalogue. On 2026.10 and
+   older, [install and configure HACS](https://hacs.xyz/docs/use/) first if needed.
+2. Search for **TerraLyra IGNIS**, open its entry, and select **Download**.
 3. Restart Home Assistant.
 4. Go to **Settings → Devices & services → Add integration → TerraLyra IGNIS**.
 5. Keep **Home** as the initial monitored location or manage additional named
@@ -475,6 +478,15 @@ other integrations.
 7. TerraLyra IGNIS automatically adds GOES-18/19 where geographically relevant,
    plus public Sentinel-3A/3B SLSTR coverage outside the extreme polar caps.
    NASA FIRMS observations are added when a personal MAP_KEY is configured.
+
+For dashboard cards, maps and notifications, continue with the
+[English / Hungarian first-setup guide](docs/FIRST_STEPS.md).
+
+**Already installed via a custom repository?** Keep the existing IGNIS
+integration entry, entity IDs and history. Update the existing installation through
+HACS or Marketplace and restart Home Assistant; do not remove and recreate the
+integration just because it is now listed in the default catalogue. If IGNIS is
+not yet visible in the catalogue, allow time for the repository list to refresh.
 
 A free LSA SAF Data Service account is required only for the MTFRPPixel
 provider. GOES downloads the newest validated public NOAA full-disk product and
@@ -750,8 +762,7 @@ empty temporarily or enter `terralyra_ignis` in the card's YAML as shown above.
 
 ### Current priorities
 
-- Complete the HACS default-catalogue submission process; IGNIS is currently
-  available as a custom repository. Acceptance is decided by HACS maintainers.
+- Maintain the published HACS default-catalogue listing and installation guide.
 - Continue unaided onboarding, independent reinstall and accessibility checks.
   A real iPhone received a notification in a sampled live test; this does not
   establish delivery on all phones or in every situation.
