@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.41.22
+
+- Improve conservative BM fire-scope clues for workshop and wooden-house fires.
+- Improve offline BM location review for Celldömölk and Győr, coordinated responder references, and the “hármas karambol” collision-count ambiguity.
+- Update the README installation guidance for the HACS default catalogue and Home Assistant Marketplace.
+
 ## 0.41.21
 
 - Use the TerraLyra Horizon symbol for the integration icon, with dedicated light and dark theme variants.
