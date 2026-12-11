@@ -52,6 +52,13 @@ def review_fire_scope(title: str, description: str, *, input_truncated: bool = F
                         # This complete sentence denies spread, not the fire.
                         # Do not relax negation elsewhere in the report.
                         matches = [m for m in matches if m.group().casefold() != 'nem']
+                    if kind == 'uncertain':
+                        # A negative statement about spread does not deny the fire.
+                        matches = [m for m in matches if not (
+                            m.group().casefold() == 'nem'
+                            and re.match(r'[ \t]+terjedtek[ \t]+át(?!\w)', sentence.group()[m.end():], re.I)
+                            and re.search(r'(?<!\w)lángok(?!\w)', sentence.group()[:m.start()], re.I)
+                        )]
                     if kind == 'possible_fire':
                         matches = [m for m in matches if not re.fullmatch(r'tűzoltó(?:k|kat|knak|khoz|kkal|i|it|inak|ság|ságok|sági)?', m.group(), re.I)]
                     found[kind] = bool(matches)

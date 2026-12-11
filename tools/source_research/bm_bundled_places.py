@@ -10,6 +10,14 @@ from bm_location_candidates import Settlement
 DATABASE = Path(__file__).resolve().parents[2] / 'custom_components/terralyra_ignis/data/geonames_cities500.sqlite3'
 # Small manually reviewed vocabulary, not a general Hungarian suffix generator.
 REVIEWED_ALIASES = {
+    # RSS 94586/94591/94592: observed incident and responder forms.
+    "Tornyosnémeti": ("Tornyosnémetiben", "Tornyosnémetin"),
+    "Báránd": ("Bárándon", "bárándi"),
+    "Gönc": ("gönci",),
+    "Konyár": ("konyári",),
+    "Hajdúszoboszló": ("hajdúszoboszlói",),
+    "Balatonboglár": ("Balatonboglárnál", "balatonboglári"),
+    "Lengyeltóti": ("lengyeltóti",),
     # RSS 94319/94317: incident and responding brigade forms.
     "Celldömölk": ("Celldömölkön", "celldömölki"),
     "Győr": ("győri",),
@@ -99,7 +107,7 @@ REVIEWED_ALIASES = {
     'Zalaegerszeg': ('Zalaegerszegen', 'zalaegerszegi'),
     'Szombathely': ('Szombathelyen', 'szombathelyi'),
     'Ajka': ('Ajkán', 'ajkai'),
-    'Berettyóújfalu': ('Berettyóújfalun', 'berettyóújfalui'),
+    'Berettyóújfalu': ('Berettyóújfalun', 'Berettyóújfaluban', 'berettyóújfalui'),
     'Püspökladány': ('Püspökladányba', 'Püspökladányban', 'püspökladányi'),
     'Szeged': ('Szegeden', 'szegedi'),
     'Vértesszőlős': ('Vértesszőlősön', 'vértesszőlősi'),
