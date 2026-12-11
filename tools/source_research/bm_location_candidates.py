@@ -72,6 +72,10 @@ def _context(value: str, start: int, end: int) -> tuple[ContextHint, ...]:
         for route in pattern.finditer(value):
             if route.start() <= start and end <= route.end():
                 hints.append(ContextHint('transport_route_reference', route.start(), route.end(), route.group()))
+    # Hyphenated interchange names describe an exit, not an incident location.
+    for exit_name in re.finditer(r'(?<!\w)\w+i[-–]\w+i[ \t]+lehajtó(?:nál|n|hoz|nál)?(?!\w)', value, re.I):
+        if exit_name.start() <= start and end <= exit_name.end():
+            hints.append(ContextHint('road_exit_reference', exit_name.start(), exit_name.end(), exit_name.group()))
     direction = re.match(r'\s+felé(?!\w)', value[end:], re.IGNORECASE)
     if direction:
         stop = end + direction.end()
@@ -148,7 +152,7 @@ def review_locations(title: str, description: str, source_url: str,
         # Horizontal whitespace only: do not propagate across lines/sentences.
         modifier = r'(?:[ \t]+(?:hivatásos|önkéntes|önkormányzati))?'
         member = name + r'(?!\w)' + modifier
-        separator = r'(?:[ \t]*,[ \t]*(?:(?:és|illetve|valamint)[ \t]+)?|[ \t]+(?:és|illetve|valamint)[ \t]+)(?:(?:a|az)[ \t]+)?'
+        separator = r'(?:[ \t]*,[ \t]*(?:(?:és|illetve|valamint|valamit)[ \t]+)?|[ \t]+(?:és|illetve|valamint|valamit)[ \t]+)(?:(?:a|az)[ \t]+)?'
         noun = r'[ \t]+(?:tűzoltók(?:at)?|tűzoltóság|egység|egységek(?:et)?)(?!\w)'
         list_pattern = re.compile(r'(?<!\w)' + member + '(?:' + separator + member
                                   + r'){1,7}' + noun, re.IGNORECASE)
