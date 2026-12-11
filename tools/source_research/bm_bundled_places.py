@@ -10,6 +10,9 @@ from bm_location_candidates import Settlement
 DATABASE = Path(__file__).resolve().parents[2] / 'custom_components/terralyra_ignis/data/geonames_cities500.sqlite3'
 # Small manually reviewed vocabulary, not a general Hungarian suffix generator.
 REVIEWED_ALIASES = {
+    # RSS 94613: incident adjective and responding brigade.
+    "Szihalom": ("szihalomi",),
+    "Mezőkövesd": ("mezőkövesdi",),
     # RSS 94586/94591/94592: observed incident and responder forms.
     "Tornyosnémeti": ("Tornyosnémetiben", "Tornyosnémetin"),
     "Báránd": ("Bárándon", "bárándi"),
