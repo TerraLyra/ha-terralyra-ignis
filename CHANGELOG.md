@@ -4,6 +4,7 @@
 
 - Keep NIFC records with conflicting complex relationships available for review without rejecting the entire response, and expose a diagnostic conflict count.
 - Improve offline BM review of Berettyóújfalu, Tornyosnémeti and Báránd reports, responder lists and motorway exit references; distinguish a statement denying fire spread from uncertainty about the fire itself.
+- Recognize reviewed Szihalom and Mezőkövesd forms and the local responder list, and identify building-fire clues conservatively.
 - Improve conservative BM fire-scope clues for workshop and wooden-house fires.
 - Improve offline BM location review for Celldömölk and Győr, coordinated responder references, and the “hármas karambol” collision-count ambiguity.
 - Update the README installation guidance for the HACS default catalogue and Home Assistant Marketplace.

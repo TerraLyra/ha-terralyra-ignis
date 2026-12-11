@@ -151,7 +151,8 @@ def review_locations(title: str, description: str, source_url: str,
         # 'ajkai hivatásos és a somlóvásárhelyi önkéntes tűzoltókat'.
         # Horizontal whitespace only: do not propagate across lines/sentences.
         modifier = r'(?:[ \t]+(?:hivatásos|önkéntes|önkormányzati))?'
-        member = name + r'(?!\w)' + modifier
+        # "helyi" may identify a local unit without naming a new settlement.
+        member = '(?:' + name + r'|helyi)(?!\w)' + modifier
         separator = r'(?:[ \t]*,[ \t]*(?:(?:és|illetve|valamint|valamit)[ \t]+)?|[ \t]+(?:és|illetve|valamint|valamit)[ \t]+)(?:(?:a|az)[ \t]+)?'
         noun = r'[ \t]+(?:tűzoltók(?:at)?|tűzoltóság|egység|egységek(?:et)?)(?!\w)'
         list_pattern = re.compile(r'(?<!\w)' + member + '(?:' + separator + member

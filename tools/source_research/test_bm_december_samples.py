@@ -13,6 +13,20 @@ class DecemberReports(unittest.TestCase):
         sample = [{'title': title, 'description': description, 'source_url': 'https://example.invalid/1'}]
         return evaluate_sample(json.dumps(sample, ensure_ascii=False).encode(), self.places)['results'][0]
 
+    def test_szihalom_building_and_responding_brigades(self):
+        result = self.review(
+            'Tűz volt egy szihalomi épületben',
+            'Ágy, használati tárgyak, felhalmozott szemét kapott lángra egy romos állapotú épületben Szihalom Jókai Mór útján. Az esethez a mezőkövesdi hivatásos, illetve helyi önkéntes tűzoltók vonultak, egy vízsugárral avatkoztak be, a tüzet rövid idő alatt eloltották. A tűzoltók az épületben egy embert találtak, mentőt riasztottak hozzá.',
+        )
+        mentions = result['review']['mentions']
+        for form in ('szihalomi', 'Szihalom'):
+            self.assertTrue(any(m['evidence'] == form and m['settlement_name'] == 'Szihalom' for m in mentions), form)
+        self.assertTrue(any(m['evidence'] == 'mezőkövesdi' and m['settlement_name'] == 'Mezőkövesd' and any(h['kind'] == 'responder_list_reference' for h in m['context_hints']) for m in mentions))
+        self.assertFalse(result['review']['incident_location_verified'])
+        self.assertEqual('local_asset_fire_candidate', result['fire_scope']['category'])
+        self.assertTrue(result['fire_scope']['requires_review'])
+        self.assertEqual('unknown', self.review('Nem égett az épület', 'Nem keletkezett tűz.')['fire_scope']['category'])
+
     def test_incident_and_brigade_list_with_source_typo(self):
         result = self.review('Ég egy melléképület Berettyóújfaluban', 'Kigyulladt egy melléképület Berettyóújfaluban. A debreceni és a berettyóújfalui hivatásos, valamit a konyári önkéntes tűzoltók oltják a lángokat.')
         mentions = result['review']['mentions']
