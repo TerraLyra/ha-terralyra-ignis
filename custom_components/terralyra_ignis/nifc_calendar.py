@@ -40,7 +40,7 @@ def render_nifc_events(result, locations, start, end, *, language='en', retained
         lines = [ATTRIBUTION, SOURCE_URL, note, status,
                  f"{labels[basis]}: {stamp.isoformat()}",
                  f"IRWIN: {record.irwin_id}",
-                 f"Complex: {item.complex_role}; parent: {record.parent_complex_id or '—'}",
+                 f"Complex: {item.complex_role}; source-reported parent: {record.parent_complex_id or '—'}",
                  'Locations: ' + ', '.join(f'{m.name} ({m.distance_km:.1f} km)' for m in item.matches),
                  f"Discovery: {record.discovered_at.isoformat() if record.discovered_at else '—'}",
                  f"Modified: {record.modified_at.isoformat() if record.modified_at else '—'}"]

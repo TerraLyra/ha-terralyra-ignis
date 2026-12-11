@@ -97,8 +97,8 @@ def normalize_page(page: dict, *, max_records: int = 2000) -> tuple[IncidentReco
             raise ValueError('Invalid complex-child flag')
         parent = attributes.get('CpxID')
         parent = None if parent is None or parent == '' else _identity(parent)
-        if parent == identity or (child == 0 and parent is not None):
-            raise ValueError('Conflicting complex relationship')
+        # Preserve source fields even if they conflict. The assessment layer
+        # marks the relationship as untrusted without discarding the page.
         longitude, latitude = _point(feature.get('geometry'))
         records.append(IncidentRecord(
             identity, categories[category], longitude, latitude,

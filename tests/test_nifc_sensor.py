@@ -11,6 +11,7 @@ from custom_components.terralyra_ignis.nifc_sensor import NifcDiagnosticSensor
 from custom_components.terralyra_ignis.official_sources.nifc.owner import get_nifc_owner
 from custom_components.terralyra_ignis.official_sources.nifc.refresh import RefreshState
 from custom_components.terralyra_ignis.official_sources.nifc.query import FetchResult
+from custom_components.terralyra_ignis.official_sources.nifc.records import IncidentRecord
 
 
 async def test_passive_sensor_never_initializes_or_requests(hass):
@@ -47,4 +48,17 @@ def test_status_is_retrieval_health_only(problem, state, expected):
     with patch('custom_components.terralyra_ignis.nifc_sensor.time.monotonic', return_value=100):
         assert sensor.native_value == expected
     assert sensor.extra_state_attributes['national_completeness'] == 'not_established'
+    assert 'active_fire_count' not in sensor.extra_state_attributes
+
+
+def test_conflicting_relationships_counted_without_disabling_retrieval():
+    record = IncidentRecord('id', 'wildfire', -120, 40, None, None,
+                            complex_child=False, parent_complex_id='parent')
+    state = RefreshState(last_success=FetchResult((record,), 1, 1, 'terminal_reported'),
+                         status='retrieved')
+    owner = SimpleNamespace(state=state, diagnostics=lambda: {'problem': None})
+    sensor = NifcDiagnosticSensor(SimpleNamespace(entry_id='one'), owner)
+    assert sensor.native_value == 'available'
+    assert sensor.extra_state_attributes['source_record_count'] == 1
+    assert sensor.extra_state_attributes['complex_relationship_conflict_count'] == 1
     assert 'active_fire_count' not in sensor.extra_state_attributes
