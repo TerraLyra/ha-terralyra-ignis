@@ -34,7 +34,10 @@ def complex_roles(records: tuple[IncidentRecord, ...]) -> tuple[str, ...]:
         raise ValueError('Duplicate incident identity')
     roles = []
     for record in records:
-        if record.category == 'incident_complex':
+        if (record.parent_complex_id == record.irwin_id or
+                (record.complex_child is False and record.parent_complex_id is not None)):
+            role = 'parent_relationship_conflict'
+        elif record.category == 'incident_complex':
             role = 'complex_relationship_unresolved' if record.complex_child or record.parent_complex_id else 'complex_container'
         elif record.complex_child is False and record.parent_complex_id is None:
             role = 'reported_non_child'

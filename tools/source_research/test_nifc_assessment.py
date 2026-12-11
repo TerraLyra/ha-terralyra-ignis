@@ -42,11 +42,27 @@ class AssessmentTests(unittest.TestCase):
         with self.assertRaises(ValueError): complex_roles((self.record,self.record))
 
     def test_normalization_validates_relationship_fields(self):
-        for child,parent in [(True,None),(2,None),(0,'12345678-1234-1234-1234-123456789abd'),
-                             (1,self.record.irwin_id),(1,'bad')]:
+        for child,parent in [(True,None),(2,None),(1,'bad')]:
             page=sample(); page['features'][0]['attributes'].update(IsCpxChild=child,CpxID=parent)
             with self.subTest(child=child,parent=parent),self.assertRaises(ValueError): normalize_page(page)
         page=sample(); page['features'][0]['attributes'].update(IsCpxChild=1,CpxID='12345678-1234-1234-1234-123456789abd')
         result=normalize_page(page)[0]
         self.assertTrue(result.complex_child)
         self.assertEqual(result.parent_complex_id,'12345678-1234-1234-1234-123456789abd')
+
+    def test_conflicting_relationships_are_retained_and_untrusted(self):
+        for child, parent in [(0, '12345678-1234-1234-1234-123456789abd'),
+                              (1, self.record.irwin_id), (None, self.record.irwin_id)]:
+            page = sample()
+            page['features'][0]['attributes'].update(IsCpxChild=child, CpxID=parent)
+            result = normalize_page(page)[0]
+            self.assertEqual(result.parent_complex_id, parent)
+            self.assertEqual(complex_roles((result,)), ('parent_relationship_conflict',))
+
+    def test_conflict_does_not_make_another_member_verified(self):
+        bad_parent = replace(self.record, category='incident_complex', complex_child=False,
+                             parent_complex_id='ancestor')
+        child = replace(self.record, irwin_id='child', complex_child=True,
+                        parent_complex_id=bad_parent.irwin_id)
+        self.assertEqual(complex_roles((bad_parent, child)),
+                         ('parent_relationship_conflict', 'parent_relationship_conflict'))

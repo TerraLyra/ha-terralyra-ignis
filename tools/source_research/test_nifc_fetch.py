@@ -4,6 +4,7 @@ from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
 from nifc_fetch import fetch_incidents, read_url, _NoRedirect
+from nifc_assessment import complex_roles
 from test_nifc_records import sample
 
 
@@ -33,6 +34,17 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(len(result.records), 2)
         self.assertEqual(result.snapshot_consistency, 'not_established')
         self.assertTrue(all(c[0]['where'] == ['1=1'] and c[0]['outSR'] == ['4326'] for c in calls))
+
+    def test_conflicting_complex_fields_do_not_discard_other_records(self):
+        page = json.loads(encoded(more=True))
+        page['features'][0]['attributes'].update(
+            IsCpxChild=0, CpxID='{B0B0E959-6D11-4831-951A-C464F0F3AB45}')
+        result, calls = self.run_pages([json.dumps(page).encode(), encoded(2)])
+        self.assertEqual(len(result.records), 2)
+        self.assertEqual(result.outcome, 'terminal_reported')
+        self.assertEqual(complex_roles(result.records)[0], 'parent_relationship_conflict')
+        self.assertEqual(result.records[0].parent_complex_id,
+                         'b0b0e959-6d11-4831-951a-c464f0f3ab45')
 
     def test_missing_continuation_aborts(self):
         page = sample(); page.pop('exceededTransferLimit')

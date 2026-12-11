@@ -38,6 +38,11 @@ as an independent active-fire count. Receipt age measures time since download;
 fields retain their source meaning; no alerts or inferred ignition/extinction times
 are created. Optional map/calendar presentation is described below.
 
+Conflicting source complex fields are retained and labelled `parent_relationship_conflict`;
+the reported parent is not treated as a verified relationship. The diagnostic sensor's
+`complex_relationship_conflict_count` counts these records. A successful response may
+therefore include records requiring review; it is not an independent fire count.
+
 ## Recovery
 
 Read the entry's Repair notice and resolve the underlying source/storage issue first.

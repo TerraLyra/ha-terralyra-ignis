@@ -8,6 +8,7 @@ from homeassistant.helpers.entity import EntityCategory
 
 from .const import DOMAIN
 from .nifc_runtime import get_nifc_runtime
+from .official_sources.nifc.assessment import complex_roles
 
 
 class NifcDiagnosticSensor(SensorEntity):
@@ -61,6 +62,9 @@ class NifcDiagnosticSensor(SensorEntity):
                     'enabled' if enabled else 'disabled_or_no_locations'),
                 'source_record_count': len(result.records) if result is not None else None,
                 'records_by_category': categories,
+                'complex_relationship_conflict_count': (
+                    complex_roles(result.records).count('parent_relationship_conflict')
+                    if result is not None else None),
                 'retrieval_method': result.retrieval_method if result else None,
                 'receipt_age_seconds': (max(0, round(time.monotonic()-state.last_success_at))
                     if state is not None and state.last_success_at is not None else None),

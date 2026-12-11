@@ -60,6 +60,13 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(output['records_by_modification_age']['unknown'],1)
         self.assertIsNone(output['active_fire_count'])
 
+    def test_conflicting_relationship_remains_visible_without_fire_count(self):
+        conflict = replace(self.record, complex_child=False, parent_complex_id='parent')
+        output = self.summary(self.state((conflict,)))
+        self.assertEqual(output['records_by_complex_role']['parent_relationship_conflict'], 1)
+        self.assertEqual(output['source_record_count'], 1)
+        self.assertIsNone(output['active_fire_count'])
+
     def test_aggregate_output_has_no_raw_id_coordinates_or_dates(self):
         output=json.dumps(self.summary(self.state((self.record,))),allow_nan=False)
         for raw in (self.record.irwin_id,'-120','1970-01-01'):
