@@ -274,6 +274,9 @@
       },
       "inpe_map": {
         "name": "Mappa eventi INPE"
+      },
+      "location_mobile_notifications": {
+        "name": "Notifiche mobili per {location}"
       }
     },
     "geo_location": {

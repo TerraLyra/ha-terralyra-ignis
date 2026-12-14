@@ -88,6 +88,12 @@ The blueprint requires IGNIS 0.33.0+ and HA 2026.9+ and is imported separately f
 HACS. If replacing an old notification automation, disable that old automation
 explicitly to avoid duplicates. Check phone notification permissions.
 
+Each monitored location has a **mobile notifications** switch on the IGNIS device.
+Turn it off to mute that location in the official satellite notification blueprint;
+other locations in the same alert still notify. Switches default to on and retain
+their setting across restarts. Other custom automations and official reports are not
+controlled by these switches. Customized blueprint copies need a manual update.
+
 Startup creates a quiet baseline: existing incidents do not generate a notification
 just because HA restarted. Manual **Run actions** without an event sends nothing.
 Do not treat this as a failed installation or widen the radius just to obtain a
@@ -188,6 +194,13 @@ GitHub-fájlhivatkozását. Válaszd ki az IGNIS-példányt, a Companion App tel
 és a nyelvet, majd mentsd. IGNIS 0.33.0+ és HA 2026.9+ szükséges hozzá.
 Régi értesítés cseréjekor azt külön kapcsold ki, hogy ne érkezzen dupla üzenet.
 Ellenőrizd a telefon értesítési engedélyét is.
+
+Az IGNIS eszközön minden megfigyelt helyszínhez külön **mobilértesítések** kapcsoló
+tartozik. Kikapcsolásával az adott helyszín némítható a hivatalos műholdas értesítési
+blueprintben; ugyanabban az eseményben a többi helyszínről továbbra is érkezik üzenet.
+A kapcsolók alapállapotban be vannak kapcsolva, és újraindítás után megőrzik az
+állapotukat. Az egyedi automatizálásokat és a hatósági híreket nem szabályozzák;
+az egyedileg módosított blueprinteket kézzel kell frissíteni.
 
 Újraindításkor a meglévő események csendes alapállapotot adnak; nem küldünk róluk
 ismét értesítést. Esemény nélküli kézi indítás sem küld üzenetet. Emiatt ne növeld
