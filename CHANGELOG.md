@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.41.23
 
 - Add persistent per-location switches to mute official satellite mobile notifications independently.
 
