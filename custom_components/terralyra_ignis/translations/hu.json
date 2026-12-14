@@ -274,6 +274,9 @@
       },
       "inpe_map": {
         "name": "INPE eseménytérkép"
+      },
+      "location_mobile_notifications": {
+        "name": "{location} mobilértesítései"
       }
     },
     "geo_location": {

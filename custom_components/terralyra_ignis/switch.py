@@ -13,9 +13,47 @@ from .derived_sources.inpe.settings import settings as inpe_settings
 
 async def async_setup_entry(hass, entry, async_add_entities):
     entities = [NifcMapSwitch(hass, entry), CanadaMapSwitch(hass, entry), TasAlertMapSwitch(hass, entry)]
+    entities.extend(LocationMobileNotificationSwitch(entry, location)
+                    for location in entry.runtime_data.coordinator.monitored_locations)
     if inpe_settings(entry.options)[0]:
         entities.append(InpeMapSwitch(hass, entry))
     async_add_entities(entities)
+
+
+class LocationMobileNotificationSwitch(SwitchEntity, RestoreEntity):
+    """Control only the official blueprint's mobile messages for one location."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = 'location_mobile_notifications'
+    _attr_icon = 'mdi:bell-outline'
+    _attr_is_on = True
+
+    def __init__(self, entry, location):
+        self._entry_id = entry.entry_id
+        self._location_id = location.id
+        self._attr_unique_id = f'{entry.entry_id}_mobile_notifications_{location.id}'
+        self._attr_translation_placeholders = {'location': location.name}
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        previous = await self.async_get_last_state()
+        if previous is not None and previous.state in ('on', 'off'):
+            self._attr_is_on = previous.state == 'on'
+
+    async def async_turn_on(self, **kwargs):
+        self._attr_is_on = True
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs):
+        self._attr_is_on = False
+        self.async_write_ha_state()
+
+    @property
+    def extra_state_attributes(self):
+        return {'location_id': self._location_id, 'notification_config_entry_id': self._entry_id,
+                'notification_control': 'satellite_mobile_blueprint'}
 
 
 class NifcMapSwitch(SwitchEntity, RestoreEntity):

@@ -46,6 +46,24 @@ blueprint:
 variables:
   notification_language: !input language
   selected_ignis_entry: !input ignis_entry
+  active_alert_locations: >-
+    {% set result = namespace(items=[]) %}
+    {% if trigger is defined and trigger.platform == 'event' %}
+      {% set event_entry = trigger.event.data.get('config_entry_id') %}
+      {% for place in trigger.event.data.get('alert_locations', []) %}
+        {% set muted = namespace(value=false) %}
+        {% for control in states.switch %}
+          {% if control.attributes.get('notification_control') == 'satellite_mobile_blueprint'
+            and control.attributes.get('notification_config_entry_id') == event_entry
+            and control.attributes.get('location_id') == place.get('location_id')
+            and control.state == 'off' %}
+            {% set muted.value = true %}
+          {% endif %}
+        {% endfor %}
+        {% if not muted.value %}{% set result.items = result.items + [place] %}{% endif %}
+      {% endfor %}
+    {% endif %}
+    {{ result.items }}
 
 triggers:
   - trigger: event
@@ -60,7 +78,7 @@ actions:
         {% set known_entries = integration_entities('terralyra_ignis')
           | map('config_entry_id') | reject('none') | unique | list %}
         {% set selected_exists = config_entry_attr(selected_ignis_entry, 'domain') == 'terralyra_ignis' %}
-        {{ (trigger.event.data.get('alert_locations', []) | count > 0)
+        {{ (active_alert_locations | count > 0)
            and event_entry is string
            and ((selected_exists and event_entry == selected_ignis_entry)
              or (not selected_exists and known_entries | count == 1
@@ -70,7 +88,7 @@ actions:
     domain: mobile_app
     type: notify
     title: >-
-      {%- set names = trigger.event.data.alert_locations | map(attribute='location_name') | join(', ') -%}
+      {%- set names = active_alert_locations | map(attribute='location_name') | join(', ') -%}
       {%- set titles = {'hu':'Tűz észlelés %s közelében', 'en':'Fire detected near %s',
         'de':'Feuer nahe %s erkannt', 'es':'Incendio detectado cerca de %s',
         'fr':'Incendie détecté près de %s', 'it':'Incendio rilevato vicino a %s'} -%}
@@ -82,7 +100,7 @@ actions:
       {%- set es = {'N': 'norte', 'NNE': 'nornoreste', 'NE': 'noreste', 'ENE': 'estenoreste', 'E': 'este', 'ESE': 'estesureste', 'SE': 'sureste', 'SSE': 'sursureste', 'S': 'sur', 'SSW': 'sursuroeste', 'SW': 'suroeste', 'WSW': 'oestesuroeste', 'W': 'oeste', 'WNW': 'oestenoroeste', 'NW': 'noroeste', 'NNW': 'nornoroeste'} -%}
       {%- set fr = {'N': 'nord', 'NNE': 'nord-nord-est', 'NE': 'nord-est', 'ENE': 'est-nord-est', 'E': 'est', 'ESE': 'est-sud-est', 'SE': 'sud-est', 'SSE': 'sud-sud-est', 'S': 'sud', 'SSW': 'sud-sud-ouest', 'SW': 'sud-ouest', 'WSW': 'ouest-sud-ouest', 'W': 'ouest', 'WNW': 'ouest-nord-ouest', 'NW': 'nord-ouest', 'NNW': 'nord-nord-ouest'} -%}
       {%- set it = {'N': 'nord', 'NNE': 'nord-nord-est', 'NE': 'nord-est', 'ENE': 'est-nord-est', 'E': 'est', 'ESE': 'est-sud-est', 'SE': 'sud-est', 'SSE': 'sud-sud-est', 'S': 'sud', 'SSW': 'sud-sud-ovest', 'SW': 'sud-ovest', 'WSW': 'ovest-sud-ovest', 'W': 'ovest', 'WNW': 'ovest-nord-ovest', 'NW': 'nord-ovest', 'NNW': 'nord-nord-ovest'} -%}
-      {%- for place in trigger.event.data.alert_locations -%}
+      {%- for place in active_alert_locations -%}
         {%- set distance = '%.1f' | format(place.distance_km | float) -%}
         {%- if notification_language == 'hu' -%}
           {{ 'Tűz észlelve ' ~ distance | replace('.', ',') ~ 'km-re a ' ~ place.location_name ~ ' ponttól' }}{{ ' ' ~ hu[place.direction] if place.get('direction') in hu else '' }}

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add persistent per-location switches to mute official satellite mobile notifications independently.
+
 ## 0.41.22
 
 - Keep NIFC records with conflicting complex relationships available for review without rejecting the entire response, and expose a diagnostic conflict count.

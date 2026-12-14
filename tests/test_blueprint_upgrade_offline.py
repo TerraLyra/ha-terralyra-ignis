@@ -43,6 +43,14 @@ class UpgradeTests(unittest.TestCase):
             self.assertEqual(upgrade._upgrade_files(Path(directory)), ['imported.yaml'])
             self.assertEqual(load_yaml_dict(path)['blueprint']['source_url'], 'https://example.org/blueprint.yaml')
 
+    def test_pre_mute_official_blueprint_is_updated(self):
+        previous = (MODULE.parent / 'blueprint_migrations/satellite_alert_pre_mute.yaml').read_text()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'imported.yaml'
+            path.write_text(previous)
+            self.assertEqual(upgrade._upgrade_files(Path(directory)), ['imported.yaml'])
+            self.assertIn('active_alert_locations', load_yaml_dict(path)['variables'])
+
     def test_user_comment_is_preserved(self):
         legacy = (MODULE.parent / 'blueprint_migrations/satellite_alert_legacy.yaml').read_text()
         with TemporaryDirectory() as directory:

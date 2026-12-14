@@ -28,12 +28,13 @@ def _upgrade_files(folder: Path) -> list[str]:
     """Replace only semantically identical shipped legacy files, atomically."""
     if not folder.is_dir() or folder.is_symlink():
         return []
-    legacy_path = _MIGRATION_DIR / "satellite_alert_legacy.yaml"
-    legacy = _without_source(Blueprint(
-        load_yaml_dict(legacy_path), expected_domain="automation",
+    legacy_paths = [_MIGRATION_DIR / name for name in (
+        "satellite_alert_legacy.yaml", "satellite_alert_pre_mute.yaml")]
+    legacy_versions = [(_without_source(Blueprint(
+        load_yaml_dict(path), expected_domain="automation",
         schema=AUTOMATION_BLUEPRINT_SCHEMA,
-    ).data)
-    legacy_comments = {line.strip() for line in legacy_path.read_text().splitlines() if "#" in line}
+    ).data), {line.strip() for line in path.read_text().splitlines() if "#" in line})
+        for path in legacy_paths]
     current = load_yaml_dict(_MIGRATION_DIR / "satellite_alert_current.yaml")
     upgraded = []
     for path in folder.glob("**/*.yaml"):
@@ -41,13 +42,14 @@ def _upgrade_files(folder: Path) -> list[str]:
             if path.is_symlink() or any((folder / parent).is_symlink() for parent in path.relative_to(folder).parents if str(parent) != "."):
                 continue
             original = path.read_bytes()
-            if any(line.strip() not in legacy_comments for line in original.decode("utf-8").splitlines() if "#" in line):
-                continue
             data = load_yaml_dict(path)
-            if not isinstance(data.get("blueprint"), dict) or data["blueprint"].get("name") != legacy["blueprint"]["name"]:
+            if (not isinstance(data.get("blueprint"), dict)
+                    or data["blueprint"].get("name") != legacy_versions[0][0]["blueprint"]["name"]):
                 continue
             candidate = Blueprint(data, expected_domain="automation", schema=AUTOMATION_BLUEPRINT_SCHEMA)
-            if _without_source(candidate.data) != legacy:
+            comments = {line.strip() for line in original.decode("utf-8").splitlines() if "#" in line}
+            if not any(_without_source(candidate.data) == legacy and comments <= allowed
+                       for legacy, allowed in legacy_versions):
                 continue
             replacement = copy.deepcopy(current)
             source = data.get("blueprint", {}).get("source_url")

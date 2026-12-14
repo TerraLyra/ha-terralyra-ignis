@@ -1,5 +1,6 @@
 """Render notification examples offline; never send a notification."""
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
 from jinja2 import Environment, StrictUndefined
@@ -44,7 +45,7 @@ class NotificationTextTests(unittest.TestCase):
     def render(self, language="hu", places=None):
         if places is None:
             places = [{"location_name": "Home", "distance_km": 42.5, "direction": "NE"}]
-        context = {"notification_language": language, "trigger": {
+        context = {"notification_language": language, "active_alert_locations": places, "trigger": {
             "platform": "event", "event": {"data": {"alert_locations": places}}}}
         return tuple(self.env.from_string(self.config["actions"][1][key]).render(context)
                      for key in ("title", "message"))
@@ -116,7 +117,7 @@ class NotificationTextTests(unittest.TestCase):
     def test_manual_run_and_empty_event_do_not_notify(self):
         guard = self.env.from_string(self.config["actions"][0]["value_template"])
         for context in ({}, {"trigger": {"platform": "state"}},
-                        {"trigger": {"platform": "event", "event": {"data": {}}},
+                        {"trigger": {"platform": "event", "event": {"data": {}}}, "active_alert_locations": [],
                          "selected_ignis_entry": "old"}):
             self.assertEqual(guard.render(context).strip(), "False")
 
@@ -128,9 +129,28 @@ class NotificationTextTests(unittest.TestCase):
         self.env.globals["config_entry_attr"] = lambda entry, attr: None
         for entries, expected in ((["new"], "True"), (["new", "other"], "False"), ([], "False")):
             self.env.globals["integration_entities"] = lambda domain: entries
-            self.assertEqual(guard.render(trigger=event, selected_ignis_entry="old").strip(), expected)
+            self.assertEqual(guard.render(trigger=event, selected_ignis_entry="old", active_alert_locations=[1]).strip(), expected)
         self.env.globals["config_entry_attr"] = lambda entry, attr: "terralyra_ignis"
-        self.assertEqual(guard.render(trigger=event, selected_ignis_entry="old").strip(), "False")
+        self.assertEqual(guard.render(trigger=event, selected_ignis_entry="old", active_alert_locations=[1]).strip(), "False")
+
+    def test_only_muted_locations_for_this_entry_are_filtered(self):
+        import ast
+        template = self.env.from_string(self.config['variables']['active_alert_locations'])
+        places = [{'location_id': 'home', 'location_name': 'Home'},
+                  {'location_id': 'cabin', 'location_name': 'Cabin'}]
+        trigger = {'platform': 'event', 'event': {'data': {'config_entry_id': 'entry', 'alert_locations': places}}}
+        def control(entry, location, state):
+            return SimpleNamespace(state=state, attributes={'notification_control': 'satellite_mobile_blueprint',
+                'notification_config_entry_id': entry, 'location_id': location})
+        for switches, expected in (([], places),
+            ([control('entry', 'home', 'off')], [places[1]]),
+            ([control('other', 'home', 'off')], places),
+            ([control('entry', 'home', 'off'), control('entry', 'cabin', 'off')], [])):
+            rendered = template.render(trigger=trigger, states=SimpleNamespace(switch=switches))
+            self.assertEqual(ast.literal_eval(rendered.strip()), expected)
+        guard = self.env.from_string(self.config['actions'][0]['value_template'])
+        self.assertEqual(guard.render(trigger=trigger, selected_ignis_entry='entry',
+                                      active_alert_locations=[]).strip(), 'False')
 
 
 async def test_home_assistant_blueprint_schema_and_rendering(hass):
@@ -155,7 +175,8 @@ async def test_home_assistant_blueprint_schema_and_rendering(hass):
         config = PLATFORM_SCHEMA(inputs.async_substitute())
         assert "event_data" not in config["triggers"][0]
         notification = config["actions"][1]
-        context = {"notification_language": language, "trigger": {
+        context = {"notification_language": language, "active_alert_locations": [
+                {"location_name": "Home", "distance_km": 42.5, "direction": "NE"}], "trigger": {
             "platform": "event", "event": {"data": {"alert_locations": [
                 {"location_name": "Home", "distance_km": 42.5, "direction": "NE"}
             ]}}}}
@@ -167,6 +188,20 @@ async def test_home_assistant_blueprint_schema_and_rendering(hass):
         guard.hass = hass
         assert guard.async_render({}) is False
         # Entry matching is exercised separately with real entries in lifecycle tests.
+
+
+async def test_home_assistant_filters_muted_locations(hass):
+    from homeassistant.helpers.template import Template
+    from homeassistant.util.yaml import load_yaml_dict
+    config = load_yaml_dict(str(BLUEPRINT))
+    places = [{'location_id': 'home', 'location_name': 'Home'},
+              {'location_id': 'cabin', 'location_name': 'Cabin'}]
+    hass.states.async_set('switch.home_mobile_notifications', 'off', {
+        'location_id': 'home', 'notification_config_entry_id': 'entry',
+        'notification_control': 'satellite_mobile_blueprint'})
+    trigger = {'platform': 'event', 'event': {'data': {'config_entry_id': 'entry', 'alert_locations': places}}}
+    result = Template(config['variables']['active_alert_locations'], hass).async_render({'trigger': trigger})
+    assert result == [places[1]]
 
 
 if __name__ == "__main__":
